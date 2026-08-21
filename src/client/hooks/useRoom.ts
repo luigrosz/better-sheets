@@ -13,6 +13,7 @@ export interface RoomActions {
   inviteMember: (invitedUserId: string, role: 'editor' | 'viewer') => Promise<void>
   changeMemberRole: (userId: string, role: 'editor' | 'viewer') => Promise<void>
   removeMember: (userId: string) => Promise<void>
+  deleteRoom: () => Promise<boolean>
 }
 
 function upsertCard(cards: Card[], card: Card): Card[] {
@@ -152,6 +153,15 @@ export function useRoom(roomId: string) {
     changeMemberRole: (userId, role) =>
       action(() => api(`/api/rooms/${roomId}/members/${userId}`, { method: 'PATCH', body: { role } })),
     removeMember: (userId) => action(() => api(`/api/rooms/${roomId}/members/${userId}`, { method: 'DELETE' })),
+    deleteRoom: async () => {
+      try {
+        await api(`/api/rooms/${roomId}`, { method: 'DELETE' })
+        return true
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Falha ao excluir a sala.')
+        return false
+      }
+    },
   }
 
   return { state, loading, error, actions, reload: load }

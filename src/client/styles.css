@@ -82,6 +82,15 @@ h3 {
   background: var(--primary-hover);
 }
 
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #a61e1e;
+}
+
 .btn-ghost {
   background: transparent;
   border-color: var(--border);
@@ -287,6 +296,12 @@ select:focus {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1rem;
+}
+
+.room-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .board {
@@ -541,6 +556,10 @@ select:focus {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+.modal p {
+  margin: 0;
 }
 
 .modal-actions {

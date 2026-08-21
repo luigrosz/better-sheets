@@ -209,6 +209,35 @@ describe('rooms and permissions', () => {
     expect(denied.status).toBe(403)
   })
 
+  it('only the owner can delete a room', async () => {
+    const admin = await bootstrapAdmin(app)
+    const { token } = await adminCreateInvitation(admin.agent)
+    const member = await registerUser(app, token, {
+      email: 'member@example.com',
+      name: 'Member',
+      password: 'password123',
+    })
+    const room = await admin.agent.request('post', '/api/rooms', { name: 'Board' })
+    const roomId = room.body.room.id as string
+
+    const invite = await admin.agent.request('post', `/api/rooms/${roomId}/invitations`, {
+      invitedUserId: member.user.id,
+      role: 'viewer',
+    })
+    expect(invite.status).toBe(201)
+    const pending = await member.agent.request('get', '/api/invitations')
+    await member.agent.request('post', `/api/invitations/${pending.body.invitations[0].id}/accept`)
+
+    const forbidden = await member.agent.request('delete', `/api/rooms/${roomId}`)
+    expect(forbidden.status).toBe(403)
+
+    const deleted = await admin.agent.request('delete', `/api/rooms/${roomId}`)
+    expect(deleted.status).toBe(204)
+
+    const missing = await admin.agent.request('get', `/api/rooms/${roomId}`)
+    expect(missing.status).toBe(404)
+  })
+
   it('viewer cannot modify cards; editor can', async () => {
     const admin = await bootstrapAdmin(app)
     const { token } = await adminCreateInvitation(admin.agent)

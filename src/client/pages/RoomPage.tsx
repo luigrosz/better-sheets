@@ -1,8 +1,9 @@
 import { useMemo, useState, type DragEvent, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { COLUMNS, type Card, type ColumnType } from '../../shared/types/index'
 import { useRoom } from '../hooks/useRoom'
 import { BlockDialog } from '../components/BlockDialog'
+import { DeleteRoomDialog } from '../components/DeleteRoomDialog'
 import { MembersPanel } from '../components/MembersPanel'
 import { FormattedText } from '../components/FormattedText'
 
@@ -12,8 +13,10 @@ function sortCards(cards: Card[]): Card[] {
 
 export function RoomPage() {
   const { roomId = '' } = useParams()
+  const navigate = useNavigate()
   const { state, loading, error, actions } = useRoom(roomId)
   const [draggingId, setDraggingId] = useState<string | null>(null)
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [blockTarget, setBlockTarget] = useState<Card | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editTitle, setEditTitle] = useState('')
@@ -121,6 +124,11 @@ export function RoomPage() {
           <Link className="btn btn-ghost" to="/rooms">
             Todas as salas
           </Link>
+          {state.role === 'owner' && (
+            <button className="btn btn-danger" onClick={() => setShowDeleteDialog(true)}>
+              Excluir sala
+            </button>
+          )}
         </div>
       </div>
 
@@ -248,6 +256,18 @@ export function RoomPage() {
             setBlockTarget(null)
           }}
           onCancel={() => setBlockTarget(null)}
+        />
+      )}
+
+      {showDeleteDialog && (
+        <DeleteRoomDialog
+          roomName={state.room.name}
+          onConfirm={async () => {
+            const deleted = await actions.deleteRoom()
+            if (deleted) navigate('/rooms', { replace: true })
+            return deleted
+          }}
+          onCancel={() => setShowDeleteDialog(false)}
         />
       )}
     </div>
