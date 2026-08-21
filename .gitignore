@@ -1,0 +1,9 @@
+node_modules/
+!site/tesseract/node_modules/
+dist/
+dist-server/
+backups/
+*.dump
+*.log
+.DS_Store
+coverage/

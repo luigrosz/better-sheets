@@ -1,0 +1,12 @@
+node_modules
+!site/tesseract/node_modules
+dist
+dist-server
+backups
+.env
+.env.local
+.env.production
+*.dump
+*.log
+.git
+.DS_Store
