@@ -9,6 +9,19 @@ export type MemberRole = 'owner' | 'editor' | 'viewer'
 /** Stable internal identifier for the four fixed Kanban columns. */
 export type ColumnType = 'todo' | 'doing' | 'blocked' | 'done'
 
+/** Optional urgency level shown on a Kanban card. */
+export type Urgency = 'low' | 'medium' | 'high'
+
+export const URGENCY_LEVELS: { id: Urgency; name: string }[] = [
+  { id: 'low', name: 'Baixa' },
+  { id: 'medium', name: 'Média' },
+  { id: 'high', name: 'Alta' },
+]
+
+export function isUrgency(value: unknown): value is Urgency {
+  return value === 'low' || value === 'medium' || value === 'high'
+}
+
 /** Lifecycle status of a room invitation. */
 export type InvitationStatus = 'pending' | 'accepted' | 'rejected' | 'expired'
 
@@ -49,6 +62,7 @@ export interface Card {
   roomId: string
   columnId: ColumnType
   title: string
+  urgency: Urgency | null
   position: number
   createdBy: string
   createdAt: string

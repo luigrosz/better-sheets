@@ -357,12 +357,45 @@ describe('cards and ordering', () => {
     })
     expect(created.status).toBe(201)
     expect(created.body.card.title).toBe('First card')
+    expect(created.body.card.urgency).toBeNull()
 
     const cardId = created.body.card.id
+    const urgent = await admin.agent.request('patch', `/api/rooms/${roomId}/cards/${cardId}`, {
+      title: 'Edited title',
+      urgency: 'high',
+    })
+    expect(urgent.body.card.urgency).toBe('high')
+
+    const cleared = await admin.agent.request('patch', `/api/rooms/${roomId}/cards/${cardId}`, {
+      title: 'Edited title',
+      urgency: null,
+    })
+    expect(cleared.body.card.urgency).toBeNull()
     const updated = await admin.agent.request('patch', `/api/rooms/${roomId}/cards/${cardId}`, {
       title: 'Edited title',
     })
     expect(updated.body.card.title).toBe('Edited title')
+
+    const invalid = await admin.agent.request('patch', `/api/rooms/${roomId}/cards/${cardId}`, {
+      title: 'Edited title',
+      urgency: 'critical',
+    })
+    expect(invalid.status).toBe(400)
+
+    await admin.agent.request('patch', `/api/rooms/${roomId}/cards/${cardId}`, {
+      title: 'Edited title',
+      urgency: 'low',
+    })
+    const legacyUpdate = await admin.agent.request('patch', `/api/rooms/${roomId}/cards/${cardId}`, {
+      title: 'Edited again',
+    })
+    expect(legacyUpdate.body.card.urgency).toBe('low')
+
+    const clearedAgain = await admin.agent.request('patch', `/api/rooms/${roomId}/cards/${cardId}`, {
+      title: 'Edited again',
+      urgency: null,
+    })
+    expect(clearedAgain.body.card.urgency).toBeNull()
 
     const del = await admin.agent.request('delete', `/api/rooms/${roomId}/cards/${cardId}`)
     expect(del.status).toBe(204)

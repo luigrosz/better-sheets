@@ -2,7 +2,7 @@ import { and, asc, eq } from 'drizzle-orm'
 import { db } from '../db/index'
 import { cardBlocks, cards } from '../db/schema/index'
 import type { CardBlock } from '../db/schema/index'
-import type { ColumnType } from '../../shared/types/index'
+import type { ColumnType, Urgency } from '../../shared/types/index'
 import { HttpError } from '../middleware/error'
 
 type DB = Parameters<Parameters<typeof db.transaction>[0]>[0]
@@ -15,6 +15,7 @@ interface MovedCard {
   id: string
   columnId: string
   title: string
+  urgency: Urgency | null
   position: number
   createdBy: string
   roomId: string
@@ -85,7 +86,7 @@ export interface CreateCardResult {
 export async function createCard(
   roomId: string,
   userId: string,
-  input: { title: string; columnId: ColumnType },
+  input: { title: string; columnId: ColumnType; urgency: Urgency | null },
 ): Promise<CreateCardResult> {
   return db.transaction(async (tx) => {
     if (input.columnId === 'blocked') {
@@ -98,6 +99,7 @@ export async function createCard(
         roomId,
         columnId: input.columnId,
         title: input.title,
+        urgency: input.urgency,
         position,
         createdBy: userId,
       })
@@ -113,7 +115,7 @@ export interface UpdateCardResult {
 export async function updateCardTitle(
   roomId: string,
   cardId: string,
-  title: string,
+  input: { title: string; urgency?: Urgency | null },
 ): Promise<UpdateCardResult> {
   const existing = await db
     .select()
@@ -125,7 +127,11 @@ export async function updateCardTitle(
   }
   const rows = await db
     .update(cards)
-    .set({ title, updatedAt: new Date() })
+    .set({
+      title: input.title,
+      ...(input.urgency !== undefined ? { urgency: input.urgency } : {}),
+      updatedAt: new Date(),
+    })
     .where(and(eq(cards.id, cardId), eq(cards.roomId, roomId)))
     .returning()
   return { card: rows[0] as MovedCard }

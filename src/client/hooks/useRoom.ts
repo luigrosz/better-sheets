@@ -6,7 +6,7 @@ import { RoomSocket } from '../websocket/client'
 
 export interface RoomActions {
   createCard: (title: string, columnId: ColumnType) => Promise<void>
-  updateCardTitle: (cardId: string, title: string) => Promise<void>
+  updateCardTitle: (cardId: string, title: string, urgency: Card['urgency']) => Promise<void>
   deleteCard: (cardId: string) => Promise<void>
   moveCard: (cardId: string, columnId: ColumnType, beforeCardId?: string | null) => Promise<void>
   blockCard: (cardId: string, blockingCardId: string) => Promise<void>
@@ -138,8 +138,8 @@ export function useRoom(roomId: string) {
 
   const actions: RoomActions = {
     createCard: (title, columnId) => action(() => api(`/api/rooms/${roomId}/cards`, { method: 'POST', body: { title, columnId } })),
-    updateCardTitle: (cardId, title) =>
-      action(() => api(`/api/rooms/${roomId}/cards/${cardId}`, { method: 'PATCH', body: { title } })),
+    updateCardTitle: (cardId, title, urgency) =>
+      action(() => api(`/api/rooms/${roomId}/cards/${cardId}`, { method: 'PATCH', body: { title, urgency } })),
     deleteCard: (cardId) => action(() => api(`/api/rooms/${roomId}/cards/${cardId}`, { method: 'DELETE' })),
     moveCard: (cardId, columnId, beforeCardId = null) =>
       action(() =>

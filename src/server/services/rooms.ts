@@ -107,6 +107,7 @@ export async function getRoomState(roomId: string, userId: string): Promise<Room
         roomId: c.roomId,
         columnId: c.columnId as Card['columnId'],
         title: c.title,
+        urgency: c.urgency as Card['urgency'],
         position: c.position,
         createdBy: c.createdBy,
         createdAt: c.createdAt.toISOString(),

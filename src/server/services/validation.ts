@@ -1,5 +1,5 @@
-import { isColumnType } from '../../shared/types/index'
-import type { MemberRole } from '../../shared/types/index'
+import { isColumnType, isUrgency } from '../../shared/types/index'
+import type { MemberRole, Urgency } from '../../shared/types/index'
 import { config } from '../config'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -56,6 +56,14 @@ export function validateCardTitle(value: unknown): string {
 export function validateColumnType(value: unknown): string {
   if (!isColumnType(value)) {
     fail('Invalid column.')
+  }
+  return value
+}
+
+export function validateUrgency(value: unknown): Urgency | null {
+  if (value === null || value === undefined || value === '') return null
+  if (!isUrgency(value)) {
+    fail('Invalid urgency.')
   }
   return value
 }

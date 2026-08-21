@@ -133,7 +133,14 @@
     // "Leave site?" whenever you navigate away from the home page.
     let playBtn = document.getElementById('play-btn');
     let frame = document.getElementById('minecraft-frame');
+    let minecraftStarted = localStorage.getItem('minecraft-started') === 'true';
+
+    // Keep the launch button hidden after the page is reloaded so the game
+    // cannot be started again accidentally.
+    playBtn.hidden = minecraftStarted;
+
     playBtn.addEventListener('click', () => {
+      localStorage.setItem('minecraft-started', 'true');
       frame.src = '/EaglercraftX_1.8_u53_Offline_Signed.html';
       frame.hidden = false;
       playBtn.hidden = true;

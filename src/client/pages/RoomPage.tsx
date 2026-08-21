@@ -16,6 +16,7 @@ export function RoomPage() {
   const [blockTarget, setBlockTarget] = useState<Card | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editTitle, setEditTitle] = useState('')
+  const [editUrgency, setEditUrgency] = useState<Card['urgency']>(null)
   const [drafts, setDrafts] = useState<Record<string, string>>({})
 
   const blocksByCard = useMemo(() => {
@@ -98,11 +99,12 @@ export function RoomPage() {
   const beginEdit = (card: Card) => {
     setEditingId(card.id)
     setEditTitle(card.title)
+    setEditUrgency(card.urgency)
   }
 
   const commitEdit = (cardId: string) => {
     const title = editTitle.trim()
-    if (title) void actions.updateCardTitle(cardId, title)
+    if (title) void actions.updateCardTitle(cardId, title, editUrgency)
     setEditingId(null)
   }
 
@@ -150,21 +152,41 @@ export function RoomPage() {
                       onDrop={() => dropOnCard(card)}
                     >
                       {editingId === card.id ? (
-                        <input
-                          className="card-edit"
-                          value={editTitle}
-                          autoFocus
-                          onChange={(e) => setEditTitle(e.target.value)}
-                          onBlur={() => commitEdit(card.id)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') commitEdit(card.id)
-                            if (e.key === 'Escape') setEditingId(null)
-                          }}
-                        />
-                      ) : (
-                        <div className="card-title" onDoubleClick={() => canEdit && beginEdit(card)}>
-                          {card.title}
+                        <div className="card-edit-form">
+                          <input
+                            className="card-edit"
+                            value={editTitle}
+                            autoFocus
+                            onChange={(e) => setEditTitle(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') commitEdit(card.id)
+                              if (e.key === 'Escape') setEditingId(null)
+                            }}
+                          />
+                          <select
+                            className="urgency-select"
+                            value={editUrgency ?? ''}
+                            aria-label="Urgência"
+                            onChange={(e) => setEditUrgency((e.target.value || null) as Card['urgency'])}
+                            onBlur={() => commitEdit(card.id)}
+                          >
+                            <option value="">Sem urgência</option>
+                            <option value="low">Baixa</option>
+                            <option value="medium">Média</option>
+                            <option value="high">Alta</option>
+                          </select>
                         </div>
+                      ) : (
+                        <>
+                          <div className="card-title" onDoubleClick={() => canEdit && beginEdit(card)}>
+                            {card.title}
+                          </div>
+                          {card.urgency && (
+                            <span className={`urgency urgency-${card.urgency}`}>
+                              {card.urgency === 'low' ? 'Baixa' : card.urgency === 'medium' ? 'Média' : 'Alta'}
+                            </span>
+                          )}
+                        </>
                       )}
 
                       {column.id === 'blocked' && blockingId && (

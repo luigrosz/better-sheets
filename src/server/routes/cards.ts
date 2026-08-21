@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { currentUser, requireAuth } from '../middleware/auth'
-import { validateCardTitle, validateColumnType, validateId } from '../services/validation'
+import { validateCardTitle, validateColumnType, validateId, validateUrgency } from '../services/validation'
 import { requireEditor } from '../services/access'
 import { blockCard, createCard, deleteCard, moveCard, updateCardTitle } from '../services/cards'
 import { ws } from '../services/ws'
@@ -18,6 +18,7 @@ interface DbCard {
   position: number
   createdBy: string
   createdAt: Date
+  urgency: string | null
   updatedAt: Date
 }
 
@@ -27,6 +28,7 @@ function toCard(card: DbCard): Card {
     roomId: card.roomId,
     columnId: card.columnId as ColumnType,
     title: card.title,
+    urgency: card.urgency as Card['urgency'],
     position: card.position,
     createdBy: card.createdBy,
     createdAt: card.createdAt.toISOString(),
@@ -50,8 +52,9 @@ cardsRouter.post('/:roomId/cards', async (req, res, next) => {
     await requireEditor(roomId, user.id)
     const title = validateCardTitle(req.body?.title)
     const columnId = validateColumnType(req.body?.columnId) as ColumnType
+    const urgency = validateUrgency(req.body?.urgency)
 
-    const result = await createCard(roomId, user.id, { title, columnId })
+    const result = await createCard(roomId, user.id, { title, columnId, urgency })
     ws.broadcastToRoom(roomId, { type: 'card:created', payload: { roomId, card: toCard(result.card) } })
     res.status(201).json({ card: toCard(result.card) })
   } catch (err) {
@@ -66,8 +69,11 @@ cardsRouter.patch('/:roomId/cards/:cardId', async (req, res, next) => {
     const user = currentUser(req)
     await requireEditor(roomId, user.id)
     const title = validateCardTitle(req.body?.title)
+    const urgency = req.body && Object.prototype.hasOwnProperty.call(req.body, 'urgency')
+      ? validateUrgency(req.body.urgency)
+      : undefined
 
-    const result = await updateCardTitle(roomId, cardId, title)
+    const result = await updateCardTitle(roomId, cardId, { title, urgency })
     ws.broadcastToRoom(roomId, { type: 'card:updated', payload: { roomId, card: toCard(result.card) } })
     res.json({ card: toCard(result.card) })
   } catch (err) {

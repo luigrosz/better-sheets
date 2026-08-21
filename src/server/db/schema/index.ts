@@ -131,6 +131,7 @@ export const cards = pgTable(
       .references(() => rooms.id, { onDelete: 'cascade' }),
     columnId: text('column_id').notNull(),
     title: text('title').notNull(),
+    urgency: text('urgency'),
     position: doublePrecision('position').notNull(),
     createdBy: uuid('created_by')
       .notNull()
