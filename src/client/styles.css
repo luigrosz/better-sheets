@@ -346,7 +346,16 @@ select:focus {
   opacity: 0.45;
 }
 
+.card-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
 .card-title {
+  flex: 1;
+  min-width: 0;
   font-size: 0.95rem;
   word-break: break-word;
 }
@@ -367,8 +376,8 @@ select:focus {
 }
 
 .urgency {
+  flex: 0 0 auto;
   display: inline-block;
-  margin-top: 0.45rem;
   padding: 0.1rem 0.45rem;
   border-radius: 999px;
   font-size: 0.72rem;

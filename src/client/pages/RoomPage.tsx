@@ -4,6 +4,7 @@ import { COLUMNS, type Card, type ColumnType } from '../../shared/types/index'
 import { useRoom } from '../hooks/useRoom'
 import { BlockDialog } from '../components/BlockDialog'
 import { MembersPanel } from '../components/MembersPanel'
+import { FormattedText } from '../components/FormattedText'
 
 function sortCards(cards: Card[]): Card[] {
   return [...cards].sort((a, b) => a.position - b.position)
@@ -177,16 +178,16 @@ export function RoomPage() {
                           </select>
                         </div>
                       ) : (
-                        <>
+                        <div className="card-title-row">
                           <div className="card-title" onDoubleClick={() => canEdit && beginEdit(card)}>
-                            {card.title}
+                            <FormattedText text={card.title} />
                           </div>
                           {card.urgency && (
                             <span className={`urgency urgency-${card.urgency}`}>
                               {card.urgency === 'low' ? 'Baixa' : card.urgency === 'medium' ? 'Média' : 'Alta'}
                             </span>
                           )}
-                        </>
+                        </div>
                       )}
 
                       {column.id === 'blocked' && blockingId && (
