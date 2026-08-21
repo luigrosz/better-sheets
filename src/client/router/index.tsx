@@ -3,7 +3,6 @@ import { useAuth } from '../hooks/useAuth'
 import { AppLayout } from '../layouts/AppLayout'
 import { LoginPage } from '../pages/LoginPage'
 import { RegisterPage } from '../pages/RegisterPage'
-import { DashboardPage } from '../pages/DashboardPage'
 import { RoomsPage } from '../pages/RoomsPage'
 import { RoomPage } from '../pages/RoomPage'
 import { AdminPage } from '../pages/AdminPage'
@@ -30,7 +29,7 @@ function RequireAdmin() {
   const location = useLocation()
   if (loading) return <FullPageLoader />
   if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />
-  if (user.role !== 'admin') return <Navigate to="/dashboard" replace />
+  if (user.role !== 'admin') return <Navigate to="/rooms" replace />
   return <Outlet />
 }
 
@@ -42,7 +41,7 @@ export function AppRoutes() {
 
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/dashboard" element={<Navigate to="/rooms" replace />} />
           <Route path="/rooms" element={<RoomsPage />} />
           <Route path="/rooms/:roomId" element={<RoomPage />} />
         </Route>

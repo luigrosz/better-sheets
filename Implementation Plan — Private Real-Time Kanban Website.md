@@ -131,9 +131,6 @@ Initial routes:
 /register
     Registration
 
-/dashboard
-    User dashboard
-
 /rooms
     User's rooms
 

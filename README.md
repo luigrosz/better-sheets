@@ -3,7 +3,7 @@
 Private, invitation-only real-time Kanban website for a closed group.
 
 The root `/` serves the static website (in `site/`). The Kanban app lives at
-`/login`, `/dashboard`, `/rooms`, and `/admin`.
+`/login`, `/rooms`, and `/admin`.
 
 ## Production
 

@@ -26,7 +26,7 @@ export function RegisterPage() {
     try {
       await api('/api/auth/register', { method: 'POST', body: { email, name, password, inviteToken } })
       await refresh()
-      navigate('/dashboard', { replace: true })
+      navigate('/rooms', { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Falha ao cadastrar.')
     } finally {

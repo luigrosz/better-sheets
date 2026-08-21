@@ -13,11 +13,10 @@ export function AppLayout() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <Link to="/dashboard" className="brand">
+        <Link to="/rooms" className="brand">
           Better Sheets
         </Link>
         <nav className="topnav">
-          <NavLink to="/dashboard">Painel</NavLink>
           <NavLink to="/rooms">Salas</NavLink>
           {user?.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
         </nav>
