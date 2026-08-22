@@ -18,6 +18,7 @@ export function AppLayout() {
         </Link>
         <nav className="topnav">
           <NavLink to="/rooms">Salas</NavLink>
+          <NavLink to="/invitations">Convites</NavLink>
           {user?.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
         </nav>
         <div className="topbar-user">

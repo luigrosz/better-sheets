@@ -7,6 +7,7 @@ import { RoomsPage } from '../pages/RoomsPage'
 import { RoomPage } from '../pages/RoomPage'
 import { AdminPage } from '../pages/AdminPage'
 import { AdminInvitationsPage } from '../pages/AdminInvitationsPage'
+import { PendingInvitationsPage } from '../pages/PendingInvitationsPage'
 
 function FullPageLoader() {
   return (
@@ -43,6 +44,7 @@ export function AppRoutes() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Navigate to="/rooms" replace />} />
           <Route path="/rooms" element={<RoomsPage />} />
+          <Route path="/invitations" element={<PendingInvitationsPage />} />
           <Route path="/rooms/:roomId" element={<RoomPage />} />
         </Route>
         <Route element={<RequireAdmin />}>

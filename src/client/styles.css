@@ -248,6 +248,72 @@ select:focus {
   gap: 1rem;
 }
 
+.page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-heading h1 {
+  margin-bottom: 0.25rem;
+}
+
+.invitation-count {
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.85rem;
+  min-width: 1.6rem;
+  text-align: center;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem 1.25rem;
+}
+
+.empty-state h2,
+.empty-state p {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.invitation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.invitation-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.invitation-details {
+  min-width: 0;
+}
+
+.invitation-details h2,
+.invitation-details p {
+  overflow-wrap: anywhere;
+}
+
+.invitation-details h2 {
+  margin-bottom: 0.25rem;
+}
+
+.invitation-details p {
+  margin: 0.15rem 0;
+}
+
+.invitation-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.5rem;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -287,6 +353,17 @@ select:focus {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .invitation-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .invitation-actions .btn {
+    flex: 1;
   }
 }
 
