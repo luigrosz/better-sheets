@@ -1,6 +1,13 @@
 import { Router } from 'express'
 import { currentUser, requireAuth } from '../middleware/auth'
-import { validateCardTitle, validateColumnType, validateId, validateUrgency } from '../services/validation'
+import {
+  validateBlockReason,
+  validateCardNotes,
+  validateCardTitle,
+  validateColumnType,
+  validateId,
+  validateUrgency,
+} from '../services/validation'
 import { requireEditor } from '../services/access'
 import { blockCard, createCard, deleteCard, moveCard, updateCardTitle } from '../services/cards'
 import { ws } from '../services/ws'
@@ -15,6 +22,7 @@ interface DbCard {
   roomId: string
   columnId: string
   title: string
+  notes: string | null
   position: number
   createdBy: string
   createdAt: Date
@@ -28,6 +36,7 @@ function toCard(card: DbCard): Card {
     roomId: card.roomId,
     columnId: card.columnId as ColumnType,
     title: card.title,
+    notes: card.notes ?? null,
     urgency: card.urgency as Card['urgency'],
     position: card.position,
     createdBy: card.createdBy,
@@ -36,11 +45,18 @@ function toCard(card: DbCard): Card {
   }
 }
 
-function toBlock(block: { id: string; blockedCardId: string; blockingCardId: string; createdAt: Date }): CardBlock {
+function toBlock(block: {
+  id: string
+  blockedCardId: string
+  blockingCardId: string | null
+  reason: string | null
+  createdAt: Date
+}): CardBlock {
   return {
     id: block.id,
     blockedCardId: block.blockedCardId,
-    blockingCardId: block.blockingCardId,
+    blockingCardId: block.blockingCardId ?? null,
+    reason: block.reason ?? null,
     createdAt: block.createdAt.toISOString(),
   }
 }
@@ -53,8 +69,9 @@ cardsRouter.post('/:roomId/cards', async (req, res, next) => {
     const title = validateCardTitle(req.body?.title)
     const columnId = validateColumnType(req.body?.columnId) as ColumnType
     const urgency = validateUrgency(req.body?.urgency)
+    const notes = validateCardNotes(req.body?.notes)
 
-    const result = await createCard(roomId, user.id, { title, columnId, urgency })
+    const result = await createCard(roomId, user.id, { title, columnId, urgency, notes })
     ws.broadcastToRoom(roomId, { type: 'card:created', payload: { roomId, card: toCard(result.card) } })
     res.status(201).json({ card: toCard(result.card) })
   } catch (err) {
@@ -72,8 +89,11 @@ cardsRouter.patch('/:roomId/cards/:cardId', async (req, res, next) => {
     const urgency = req.body && Object.prototype.hasOwnProperty.call(req.body, 'urgency')
       ? validateUrgency(req.body.urgency)
       : undefined
+    const notes = req.body && Object.prototype.hasOwnProperty.call(req.body, 'notes')
+      ? validateCardNotes(req.body.notes)
+      : undefined
 
-    const result = await updateCardTitle(roomId, cardId, { title, urgency })
+    const result = await updateCardTitle(roomId, cardId, { title, urgency, notes })
     ws.broadcastToRoom(roomId, { type: 'card:updated', payload: { roomId, card: toCard(result.card) } })
     res.json({ card: toCard(result.card) })
   } catch (err) {
@@ -129,9 +149,11 @@ cardsRouter.post('/:roomId/cards/:cardId/block', async (req, res, next) => {
     const cardId = validateId(req.params.cardId, 'card ID')
     const user = currentUser(req)
     await requireEditor(roomId, user.id)
-    const blockingCardId = validateId(req.body?.blockingCardId, 'blocking card ID')
+    const rawBlockingCardId = req.body?.blockingCardId
+    const blockingCardId = rawBlockingCardId ? validateId(rawBlockingCardId, 'blocking card ID') : null
+    const reason = validateBlockReason(req.body?.reason)
 
-    const result = await blockCard(roomId, cardId, blockingCardId)
+    const result = await blockCard(roomId, cardId, { blockingCardId, reason })
     ws.broadcastToRoom(roomId, { type: 'card:moved', payload: { roomId, card: toCard(result.card) } })
     ws.broadcastToRoom(roomId, {
       type: 'card:blocking-changed',

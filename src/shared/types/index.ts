@@ -62,6 +62,7 @@ export interface Card {
   roomId: string
   columnId: ColumnType
   title: string
+  notes: string | null
   urgency: Urgency | null
   position: number
   createdBy: string
@@ -72,7 +73,8 @@ export interface Card {
 export interface CardBlock {
   id: string
   blockedCardId: string
-  blockingCardId: string
+  blockingCardId: string | null
+  reason: string | null
   createdAt: string
 }
 

@@ -68,6 +68,32 @@ export function validateUrgency(value: unknown): Urgency | null {
   return value
 }
 
+export function validateCardNotes(value: unknown): string | null {
+  if (value === null || value === undefined) return null
+  if (typeof value !== 'string') {
+    fail('Invalid card notes.')
+  }
+  const trimmed = value.trim()
+  if (trimmed.length === 0) return null
+  if (trimmed.length > 2000) {
+    fail('Card notes must be at most 2000 characters.')
+  }
+  return trimmed
+}
+
+export function validateBlockReason(value: unknown): string | null {
+  if (value === null || value === undefined) return null
+  if (typeof value !== 'string') {
+    fail('Invalid block reason.')
+  }
+  const trimmed = value.trim()
+  if (trimmed.length === 0) return null
+  if (trimmed.length > 500) {
+    fail('Block reason must be at most 500 characters.')
+  }
+  return trimmed
+}
+
 export function validateMemberRole(value: unknown): MemberRole {
   if (value === 'editor' || value === 'viewer') {
     return value

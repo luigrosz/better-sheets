@@ -131,6 +131,7 @@ export const cards = pgTable(
       .references(() => rooms.id, { onDelete: 'cascade' }),
     columnId: text('column_id').notNull(),
     title: text('title').notNull(),
+    notes: text('notes'),
     urgency: text('urgency'),
     position: doublePrecision('position').notNull(),
     createdBy: uuid('created_by')
@@ -152,9 +153,8 @@ export const cardBlocks = pgTable(
     blockedCardId: uuid('blocked_card_id')
       .notNull()
       .references(() => cards.id, { onDelete: 'cascade' }),
-    blockingCardId: uuid('blocking_card_id')
-      .notNull()
-      .references(() => cards.id, { onDelete: 'cascade' }),
+    blockingCardId: uuid('blocking_card_id').references(() => cards.id, { onDelete: 'cascade' }),
+    reason: text('reason'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
