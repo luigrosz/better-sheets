@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from 'drizzle-orm'
+import { asc, eq, inArray } from 'drizzle-orm'
 import { db } from '../db/index'
 import { cardBlocks, cards, roomMembers, rooms, users } from '../db/schema/index'
 import { COLUMNS, type Card, type CardBlock, type RoomMemberView, type RoomState } from '../../shared/types/index'
@@ -88,7 +88,7 @@ export async function getRoomState(roomId: string, userId: string): Promise<Room
     blockRows = await db
       .select()
       .from(cardBlocks)
-      .where(and(inArray(cardBlocks.blockedCardId, cardIds), inArray(cardBlocks.blockingCardId, cardIds)))
+      .where(inArray(cardBlocks.blockedCardId, cardIds))
   }
 
   return {
@@ -107,6 +107,7 @@ export async function getRoomState(roomId: string, userId: string): Promise<Room
         roomId: c.roomId,
         columnId: c.columnId as Card['columnId'],
         title: c.title,
+        notes: c.notes ?? null,
         urgency: c.urgency as Card['urgency'],
         position: c.position,
         createdBy: c.createdBy,
@@ -118,7 +119,8 @@ export async function getRoomState(roomId: string, userId: string): Promise<Room
       (b): CardBlock => ({
         id: b.id,
         blockedCardId: b.blockedCardId,
-        blockingCardId: b.blockingCardId,
+        blockingCardId: b.blockingCardId ?? null,
+        reason: b.reason ?? null,
         createdAt: b.createdAt.toISOString(),
       }),
     ),

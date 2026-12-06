@@ -15,6 +15,7 @@ interface MovedCard {
   id: string
   columnId: string
   title: string
+  notes: string | null
   urgency: Urgency | null
   position: number
   createdBy: string
@@ -86,7 +87,7 @@ export interface CreateCardResult {
 export async function createCard(
   roomId: string,
   userId: string,
-  input: { title: string; columnId: ColumnType; urgency: Urgency | null },
+  input: { title: string; columnId: ColumnType; urgency: Urgency | null; notes?: string | null },
 ): Promise<CreateCardResult> {
   return db.transaction(async (tx) => {
     if (input.columnId === 'blocked') {
@@ -99,6 +100,7 @@ export async function createCard(
         roomId,
         columnId: input.columnId,
         title: input.title,
+        notes: input.notes ?? null,
         urgency: input.urgency,
         position,
         createdBy: userId,
@@ -115,7 +117,7 @@ export interface UpdateCardResult {
 export async function updateCardTitle(
   roomId: string,
   cardId: string,
-  input: { title: string; urgency?: Urgency | null },
+  input: { title: string; urgency?: Urgency | null; notes?: string | null },
 ): Promise<UpdateCardResult> {
   const existing = await db
     .select()
@@ -130,6 +132,7 @@ export async function updateCardTitle(
     .set({
       title: input.title,
       ...(input.urgency !== undefined ? { urgency: input.urgency } : {}),
+      ...(input.notes !== undefined ? { notes: input.notes } : {}),
       updatedAt: new Date(),
     })
     .where(and(eq(cards.id, cardId), eq(cards.roomId, roomId)))
@@ -185,9 +188,13 @@ export interface BlockCardResult {
 export async function blockCard(
   roomId: string,
   cardId: string,
-  blockingCardId: string,
+  input: { blockingCardId: string | null; reason: string | null },
 ): Promise<BlockCardResult> {
   return db.transaction(async (tx) => {
+    if (!input.blockingCardId && !input.reason) {
+      throw new HttpError(400, 'Provide a block reason or a blocking card.')
+    }
+
     const blocked = await tx
       .select()
       .from(cards)
@@ -196,25 +203,32 @@ export async function blockCard(
     if (!blocked[0]) {
       throw new HttpError(404, 'Blocked card not found.')
     }
-    const blocking = await tx
-      .select()
-      .from(cards)
-      .where(and(eq(cards.id, blockingCardId), eq(cards.roomId, roomId)))
-      .limit(1)
-    if (!blocking[0]) {
-      throw new HttpError(404, 'Blocking card not found.')
-    }
-    if (cardId === blockingCardId) {
-      throw new HttpError(400, 'A card cannot block itself.')
+
+    if (input.blockingCardId) {
+      const blocking = await tx
+        .select()
+        .from(cards)
+        .where(and(eq(cards.id, input.blockingCardId), eq(cards.roomId, roomId)))
+        .limit(1)
+      if (!blocking[0]) {
+        throw new HttpError(404, 'Blocking card not found.')
+      }
+      if (cardId === input.blockingCardId) {
+        throw new HttpError(400, 'A card cannot block itself.')
+      }
     }
 
     const position = await computeInsertPosition(tx, roomId, 'blocked', cardId, null)
 
-    // A blocked card has exactly one blocking card: replace any existing block.
+    // A blocked card has exactly one active block entry: replace any existing block.
     await tx.delete(cardBlocks).where(eq(cardBlocks.blockedCardId, cardId))
     const blockRows = await tx
       .insert(cardBlocks)
-      .values({ blockedCardId: cardId, blockingCardId })
+      .values({
+        blockedCardId: cardId,
+        blockingCardId: input.blockingCardId,
+        reason: input.reason,
+      })
       .returning()
 
     const rows = await tx

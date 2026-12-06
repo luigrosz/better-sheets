@@ -139,7 +139,8 @@ h3 {
 }
 
 input,
-select {
+select,
+textarea {
   padding: 0.5rem 0.6rem;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -147,10 +148,17 @@ select {
   background: #fff;
   color: var(--text);
   width: 100%;
+  font-family: inherit;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 60px;
 }
 
 input:focus,
-select:focus {
+select:focus,
+textarea:focus {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
 }
@@ -395,12 +403,24 @@ select:focus {
   border-radius: 10px;
   padding: 0.6rem;
   min-height: 320px;
+  transition: background 0.12s ease;
+}
+
+.column.drag-over {
+  background: #e3e8f0;
+  border-color: var(--primary);
 }
 
 .column-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 0 0.25rem 0.2rem;
+}
+
+.column-hint {
+  font-size: 0.75rem;
+  color: var(--muted);
   padding: 0 0.25rem 0.5rem;
 }
 
@@ -458,6 +478,19 @@ select:focus {
   gap: 0.4rem;
 }
 
+.card-notes {
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.card-notes-input {
+  font-size: 0.85rem;
+  min-height: 54px;
+}
+
 .card-edit {
   font-size: 0.95rem;
 }
@@ -492,19 +525,33 @@ select:focus {
 }
 
 .blocked-by {
-  margin-top: 0.4rem;
-  padding-top: 0.4rem;
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
   border-top: 1px dashed var(--border);
   font-size: 0.8rem;
   color: var(--muted);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.blocked-reason {
+  color: var(--text);
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.card-move-actions {
+  margin-top: 0.45rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid #f1f3f5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
 }
 
 .card-actions {
-  margin-top: 0.4rem;
+  margin-top: 0.35rem;
   display: flex;
   gap: 0.3rem;
 }
@@ -637,6 +684,14 @@ select:focus {
 
 .modal p {
   margin: 0;
+}
+
+.modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .modal-actions {

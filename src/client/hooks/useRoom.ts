@@ -6,10 +6,10 @@ import { RoomSocket } from '../websocket/client'
 
 export interface RoomActions {
   createCard: (title: string, columnId: ColumnType) => Promise<void>
-  updateCardTitle: (cardId: string, title: string, urgency: Card['urgency']) => Promise<void>
+  updateCardTitle: (cardId: string, title: string, urgency: Card['urgency'], notes: string | null) => Promise<void>
   deleteCard: (cardId: string) => Promise<void>
   moveCard: (cardId: string, columnId: ColumnType, beforeCardId?: string | null) => Promise<void>
-  blockCard: (cardId: string, blockingCardId: string) => Promise<void>
+  blockCard: (cardId: string, input: { blockingCardId: string | null; reason: string | null }) => Promise<void>
   inviteMember: (invitedUserId: string, role: 'editor' | 'viewer') => Promise<void>
   changeMemberRole: (userId: string, role: 'editor' | 'viewer') => Promise<void>
   removeMember: (userId: string) => Promise<void>
@@ -139,15 +139,15 @@ export function useRoom(roomId: string) {
 
   const actions: RoomActions = {
     createCard: (title, columnId) => action(() => api(`/api/rooms/${roomId}/cards`, { method: 'POST', body: { title, columnId } })),
-    updateCardTitle: (cardId, title, urgency) =>
-      action(() => api(`/api/rooms/${roomId}/cards/${cardId}`, { method: 'PATCH', body: { title, urgency } })),
+    updateCardTitle: (cardId, title, urgency, notes) =>
+      action(() => api(`/api/rooms/${roomId}/cards/${cardId}`, { method: 'PATCH', body: { title, urgency, notes } })),
     deleteCard: (cardId) => action(() => api(`/api/rooms/${roomId}/cards/${cardId}`, { method: 'DELETE' })),
     moveCard: (cardId, columnId, beforeCardId = null) =>
       action(() =>
         api(`/api/rooms/${roomId}/cards/${cardId}/move`, { method: 'POST', body: { columnId, beforeCardId } }),
       ),
-    blockCard: (cardId, blockingCardId) =>
-      action(() => api(`/api/rooms/${roomId}/cards/${cardId}/block`, { method: 'POST', body: { blockingCardId } })),
+    blockCard: (cardId, input) =>
+      action(() => api(`/api/rooms/${roomId}/cards/${cardId}/block`, { method: 'POST', body: input })),
     inviteMember: (invitedUserId, role) =>
       action(() => api(`/api/rooms/${roomId}/invitations`, { method: 'POST', body: { invitedUserId, role } })),
     changeMemberRole: (userId, role) =>
